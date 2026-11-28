@@ -19,10 +19,10 @@ jobs:
       - name: Deploy ke Vercel (Produksi)
         run: |
           cd "$GITHUB_WORKSPACE/.."
-          mv PokeCode pokecode
-          cd pokecode
+          mv PokeCode pokecodepreview
+          cd pokecodepreview
           npx vercel@latest deploy --prod --yes
           cd "$(dirname "$GITHUB_WORKSPACE")"
-          mv pokecode PokeCode
+          mv pokecodepreview PokeCode
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN || secrets.VERCEL_TOKEN_POKECODE }}

@@ -2,6 +2,8 @@
 
 **Pokemon + Coding** — website preview kod dengan rupa dan rasa VS Code.
 
+Live: **https://pokecodepreview.vercel.app**
+
 ![PokeCode](https://img.shields.io/badge/PokeCode-preview%20kod-e3350d)
 
 ## Ciri
