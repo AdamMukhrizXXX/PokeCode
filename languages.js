@@ -495,5 +495,125 @@ const porygon = (moves: Move[]): string =>
 const trainer: Trainer = { badge: 'Thunder Badge', pokedex: 151 };
 
 console.log(\`Trainer \${trainer.badge} — \${trainer.pokedex} entries\`);
-console.log(porygon([{ name: 'Tackle', power: 40, type: 'Normal' }]));` }
+console.log(porygon([{ name: 'Tackle', power: 40, type: 'Normal' }]));` },
+
+  { name: 'demo.html', lang: 'html', code:
+`<!DOCTYPE html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo Live — Kad Pikachu</title>
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <div class="card">
+        <div class="ball"></div>
+        <h1>Pikachu</h1>
+        <p class="type">Electric &middot; Lv. 88</p>
+        <button id="zap">Thunderbolt!</button>
+        <p id="power">Klik butang untuk serang</p>
+      </div>
+    </main>
+    <script src="demo.js"></script>
+  </body>
+</html>` },
+
+  { name: 'demo.css', lang: 'css', code:
+`/* Demo Live: kad dengan animasi (preview dalam PokeCode) */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: 'Courier New', monospace;
+  background: radial-gradient(circle at 50% 30%, #2a1a12, #12100e 70%);
+  color: #f5f5f5;
+}
+
+.card {
+  width: min(300px, 84vw);
+  padding: 28px 24px;
+  text-align: center;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #2b2b2b, #191919);
+  border: 2px solid #ffcb05;
+  box-shadow: 0 18px 40px rgba(227, 53, 13, 0.35);
+  animation: float 3.2s ease-in-out infinite;
+}
+
+.ball {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 3px solid #111;
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 22%, transparent 23%),
+    linear-gradient(180deg, #e3350d 0 46%, #111 46% 54%, #f5f5f5 54% 100%);
+  animation: spin 2.6s linear infinite;
+}
+
+h1 { margin: 0 0 4px; font-size: 22px; }
+
+.type {
+  margin: 0 0 16px;
+  color: #ffcb05;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+button {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #e3350d;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+button:active { transform: scale(0.94); }
+
+#power { color: #9cdcfe; min-height: 1.4em; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 53, 13, 0.55); }
+  50% { box-shadow: 0 0 0 12px rgba(227, 53, 13, 0); }
+}` },
+
+  { name: 'demo.js', lang: 'javascript', code:
+`// Demo Live: JavaScript berjalan dalam Preview PokeCode
+const MOVES = ['Thunder Shock', 'Thunderbolt', 'Quick Attack', 'Iron Tail'];
+let total = 0;
+
+const btn = document.getElementById('zap');
+const out = document.getElementById('power');
+
+btn.addEventListener('click', function () {
+  total += 90;
+  out.textContent = 'Onix menerima ' + total + ' damage!';
+  console.log('Thunderbolt digunakan (' + total + ' jumlah damage)');
+  if (total >= 270) {
+    console.warn('Onix pengsan! Pemenang: Pikachu');
+    total = 0;
+  }
+});
+
+console.log('Demo PokeCode sedia! Senarai langkah:', MOVES.join(', '));` }
 ];

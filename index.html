@@ -63,7 +63,13 @@
 
       <section class="editor-col" aria-label="Editor">
         <div class="tabs" id="tabs" role="tablist"></div>
-        <div class="breadcrumbs" id="breadcrumbs"></div>
+        <div class="breadcrumbs" id="breadcrumbs-row">
+          <span id="bc-text"></span>
+          <span class="pv-toggle" id="pv-toggle" hidden>
+            <button class="pv-btn on" id="pv-code">Kod</button>
+            <button class="pv-btn" id="pv-preview">Preview</button>
+          </span>
+        </div>
         <div class="code-wrap" id="code-wrap">
           <div class="code-scroll" id="code-scroll">
             <div class="gutter" id="gutter"></div>
@@ -71,6 +77,16 @@
               <div class="active-line" id="active-line" style="display:none"></div>
               <pre class="code"><code id="code" class="hljs"></code></pre>
             </div>
+          </div>
+          <div class="preview" id="preview" hidden>
+            <div class="pv-head">
+              <span class="pv-dot"></span>
+              <span id="pv-url">pokecode://preview</span>
+              <span class="spacer"></span>
+              <button class="pv-reload" id="pv-reload" title="Jalankan semula" aria-label="Jalankan semula">&#8635;</button>
+            </div>
+            <iframe class="pv-frame" id="pv-frame" sandbox="allow-scripts allow-modals" title="Preview web"></iframe>
+            <div class="pv-console" id="pv-console" aria-label="Console"></div>
           </div>
           <div class="minimap" id="minimap" title="Minimap">
             <canvas id="minimap-canvas" width="61"></canvas>
@@ -105,6 +121,7 @@
     <div class="backdrop" id="backdrop" aria-hidden="true"></div>
     <div class="toast" id="toast" role="status"></div>
 
+    <script src="reactbits.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script>
       window.HLJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0';

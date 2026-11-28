@@ -921,6 +921,256 @@ pre.code code.hljs {
   transform: translateY(0);
 }
 
+/* ---------- Live Preview (HTML/CSS/JS) ---------- */
+
+.code-wrap {
+  position: relative;
+}
+
+.preview {
+  flex: 0 0 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: #ffffff;
+  animation: rb-in 0.3s ease both;
+}
+
+.pv-head {
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--dim);
+  user-select: none;
+}
+
+.pv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3fb950;
+  box-shadow: 0 0 6px rgba(63, 185, 80, 0.8);
+}
+
+.pv-head .spacer {
+  flex: 1;
+}
+
+.pv-reload {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--fg);
+  font-size: 15px;
+}
+
+.pv-reload:hover {
+  background: var(--hover);
+}
+
+.pv-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+.pv-console {
+  flex: 0 0 auto;
+  max-height: 130px;
+  min-height: 26px;
+  overflow: auto;
+  background: #181818;
+  color: #d4d4d4;
+  font-size: 11.5px;
+  line-height: 1.6;
+  border-top: 1px solid var(--border);
+  padding: 4px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pv-console:empty {
+  display: none;
+}
+
+.pv-console .line {
+  display: block;
+}
+
+.pv-console .line::before {
+  content: '\203A';
+  margin-right: 6px;
+  color: var(--dim);
+}
+
+.pv-console .log-warn {
+  color: #f8c555;
+}
+
+.pv-console .log-error {
+  color: #f48771;
+}
+
+.pv-console .log-info {
+  color: #9cdcfe;
+}
+
+.pv-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.pv-btn {
+  padding: 3px 12px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.pv-btn:hover {
+  color: var(--fg-strong);
+}
+
+.pv-btn.on {
+  background: var(--red);
+  color: #fff;
+}
+
+/* ---------- Animasi ReactBits ---------- */
+
+.rb-char {
+  display: inline-block;
+  animation: rb-blur 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes rb-blur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes rb-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rb-in {
+  animation: rb-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* ReactBits: GradientText — gradien jenama Pokemon yang bergerak */
+.brand .wordmark {
+  background: linear-gradient(90deg, #e3350d, #ffcb05, #ff7a1a, #e3350d);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rb-slide 5s linear infinite;
+}
+
+.brand .wordmark .p,
+.brand .wordmark .c {
+  color: transparent;
+}
+
+@keyframes rb-slide {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+.brand svg {
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.brand:hover svg {
+  transform: rotate(360deg);
+}
+
+/* ReactBits: GlareHover pada kad Pokedex */
+.dex-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.dex-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 203, 5, 0.13),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.dex-card:hover::after {
+  opacity: 1;
+}
+
+.btn {
+  transition: transform 0.18s ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-char,
+  .rb-in,
+  .wordmark,
+  .preview {
+    animation: none;
+  }
+
+  .brand .wordmark {
+    animation: none;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+  }
+
+  .brand .wordmark .p {
+    color: var(--red);
+  }
+
+  .brand .wordmark .c {
+    color: var(--yellow);
+  }
+
+  .brand svg,
+  .btn {
+    transition: none;
+  }
+}
+
 /* ---------- Empty + drop overlay ---------- */
 
 .empty {
@@ -1146,6 +1396,13 @@ pre.code code.hljs {
 
 /* Telefon kecil */
 @media (max-width: 560px) {
+  .preview {
+    position: absolute;
+    inset: 0;
+    flex: 1 1 auto;
+    z-index: 20;
+    border-left: none;
+  }
   .breadcrumbs {
     display: none;
   }

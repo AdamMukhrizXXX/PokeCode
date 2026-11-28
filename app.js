@@ -207,7 +207,7 @@ async function renderEditor() {
   const lines = file.code.split('\n');
   gutter.innerHTML = lines.map((_, i) => `<div data-line="${i + 1}">${i + 1}</div>`).join('');
 
-  $('breadcrumbs').innerHTML = `<span>pokecode</span><span>&#8250;</span><span>samples</span><span>&#8250;</span><span style="color:var(--fg-strong)">${file.name}</span>`;
+  $('bc-text').innerHTML = `<span>pokecode</span><span>&#8250;</span><span>samples</span><span>&#8250;</span><span style="color:var(--fg-strong)">${file.name}</span>`;
   $('win-title').textContent = `${file.name} — PokeCode`;
   $('sb-lang').textContent = lang ? lang.name : 'Plain Text';
   $('sb-pos').textContent = 'Ln 1, Col 1';
@@ -215,6 +215,15 @@ async function renderEditor() {
 
   drawMinimap(lines);
   renderDex(lang);
+
+  const previewable = lang && ['html', 'css', 'javascript'].includes(lang.id);
+  $('pv-toggle').hidden = !previewable;
+  if (!previewable) {
+    setPreview(false);
+  } else {
+    if (state.previewOn) renderPreview();
+    else if (isMobile()) toast('Preview web tersedia — ketik butang Preview di atas');
+  }
 
   if (state.langOverride && state.active === state.overrideTarget) {
     $('sb-lang').textContent = (LANGS.find((L) => L.hl === state.langOverride) || { name: state.langOverride }).name + ' *';
@@ -367,7 +376,7 @@ const TYPE_COLORS = {
 
 function statBar(label, val) {
   const color = val >= 80 ? '#3fb950' : val >= 55 ? '#ffcb05' : '#e3350d';
-  return `<div class="stat-row"><span class="label">${label}</span><span class="stat-bar"><i style="width:${val}%;background:${color}"></i></span><span class="val">${val}</span></div>`;
+  return `<div class="stat-row"><span class="label">${label}</span><span class="stat-bar"><i style="width:${val}%;background:${color}"></i></span><span class="val" data-count="${val}">0</span></div>`;
 }
 
 function renderDex(lang) {
@@ -404,6 +413,12 @@ function renderDex(lang) {
     ${statBar('Learning', lang.stats.learning)}
     ${statBar('Ecosystem', lang.stats.ecosystem)}
     <div class="dex-catch"><b>Gotta catch 'em all.</b> PokeCode mengesan bahasa dari extension fail; ${LANGS.length} bahasa direkod di sini, dan highlight.js menyokong 190+ bahasa.</div>`;
+
+  card.classList.remove('rb-in');
+  void card.offsetWidth;
+  card.classList.add('rb-in');
+  ReactBits.glare(card);
+  card.querySelectorAll('[data-count]').forEach((el) => ReactBits.countUp(el));
 }
 
 /* ---------- language dropdown ---------- */
@@ -566,6 +581,111 @@ function showAbout() {
   });
 }
 
+/* ---------- Live Preview (HTML/CSS/JS) ---------- */
+
+function findSource(name) {
+  const open = state.files.find((x) => x.name === name);
+  if (open) return open.code;
+  const sample = SAMPLES.find((x) => x.name === name);
+  return sample ? sample.code : null;
+}
+
+const CONSOLE_SHIM = '<scr' + 'ipt>(function(){' +
+  'function send(level,args){try{parent.postMessage({pokecodeConsole:true,level:level,text:args.map(function(a){try{return typeof a==="object"&&a!==null?JSON.stringify(a):String(a)}catch(e){return String(a)}}).join(" ")},"*")}catch(e){}}' +
+  '["log","warn","error","info"].forEach(function(k){var o=console[k].bind(console);console[k]=function(){send(k,[].slice.call(arguments));o.apply(console,arguments)}});' +
+  'window.addEventListener("error",function(e){send("error",[e.message+" ("+e.lineno+":"+e.colno+")"])});' +
+  '})();<\/scr' + 'ipt>';
+
+function inlineAssets(doc) {
+  doc = doc.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (m, href) => {
+    const css = findSource(href.split('/').pop());
+    return css ? '<style>\n' + css + '\n</style>' : m;
+  });
+  doc = doc.replace(/<script[^>]*src=["']([^"']+)['"][^>]*>\s*<\/script>/gi, (m, src) => {
+    const js = findSource(src.split('/').pop());
+    return js ? '<scr' + 'ipt>\n' + js + '\n<\/scr' + 'ipt>' : m;
+  });
+  return doc;
+}
+
+function composePreview() {
+  const f = state.active;
+  if (!f) return '';
+  const lang = f.resolvedLang;
+
+  if (lang.id === 'html') {
+    let doc = inlineAssets(f.code);
+    doc = doc.includes('<head')
+      ? doc.replace(/<head([^>]*)>/i, (m) => m + CONSOLE_SHIM)
+      : CONSOLE_SHIM + doc;
+    return doc;
+  }
+
+  if (lang.id === 'css') {
+    const hosts = [...state.files, ...SAMPLES].filter(
+      (x) => x.name.toLowerCase().endsWith('.html') && x.code.includes(f.name)
+    );
+    if (hosts.length) {
+      let doc = inlineAssets(hosts[0].code);
+      doc = doc.replace(new RegExp('<link[^>]*href=["\']' + f.name + '["\'][^>]*>', 'gi'),
+        '<style>\n' + f.code + '\n</style>');
+      return doc.includes('<head')
+        ? doc.replace(/<head([^>]*)>/i, (m) => m + CONSOLE_SHIM)
+        : CONSOLE_SHIM + doc;
+    }
+    return '<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8">' + CONSOLE_SHIM +
+      '<style>body{font-family:monospace;margin:0;background:#f6f6f6;color:#222}' +
+      '.pv-demo{max-width:640px;margin:24px auto;padding:0 16px}' +
+      '</style><style>\n' + f.code + '\n</style></head><body>' +
+      '<div class="pv-demo"><h1>CSS Preview: ' + f.name + '</h1>' +
+      '<p>Gaya dari fail ini dipakai pada elemen di bawah.</p>' +
+      '<div class="pv-demo-card"><h2>Kad contoh</h2><p>Teks penerangan ringkas.</p><button>Butang</button></div>' +
+      '<ul><li>Senarai satu</li><li>Senarai dua</li><li>Senarai tiga</li></ul>' +
+      '</div></body></html>';
+  }
+
+  return '<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8">' + CONSOLE_SHIM +
+    '<style>body{font-family:monospace;background:#1e1e1e;color:#9cdcfe;display:grid;' +
+    'place-items:center;height:100vh;margin:0;text-align:center}small{color:#6a9955}</style></head><body>' +
+    '<div><p>' + f.name + ' dilaksanakan.</p><small>Output console.log di bawah</small></div>' +
+    '<scr' + 'ipt>\n' + f.code + '\n<\/scr' + 'ipt></body></html>';
+}
+
+function appendConsole(level, text) {
+  const box = $('pv-console');
+  if (!box) return;
+  const line = document.createElement('span');
+  line.className = 'line log-' + (level === 'warn' || level === 'error' || level === 'info' ? level : 'log');
+  line.textContent = text;
+  box.appendChild(line);
+  while (box.children.length > 60) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderPreview() {
+  if (!state.active || !state.previewOn) return;
+  $('pv-console').innerHTML = '';
+  $('pv-url').textContent = 'pokecode://preview/' + state.active.name;
+  $('pv-frame').srcdoc = composePreview();
+}
+
+function setPreview(on) {
+  state.previewOn = on;
+  $('preview').hidden = !on;
+  $('pv-code').classList.toggle('on', !on);
+  $('pv-preview').classList.toggle('on', on);
+  if (on) renderPreview();
+  else syncMinimapSlider();
+}
+
+$('pv-code').addEventListener('click', () => setPreview(false));
+$('pv-preview').addEventListener('click', () => setPreview(true));
+$('pv-reload').addEventListener('click', renderPreview);
+
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.pokecodeConsole) appendConsole(e.data.level, e.data.text);
+});
+
 /* ---------- boot ---------- */
 
 function renderAll() {
@@ -576,6 +696,8 @@ function renderAll() {
 
 (function boot() {
   setTheme(state.theme);
+  document.querySelectorAll('.brand .wordmark span').forEach((el) => ReactBits.blurText(el));
+  document.querySelectorAll('.btn').forEach((b) => ReactBits.magnet(b));
   $('lang-count').textContent = String(LANGS.length);
   $('lang-count').hidden = false;
   $('sb-hint').innerHTML = `Gotta catch 'em all &#8212; 190+ bahasa, ${LANGS.length} dalam Pokedex`;
