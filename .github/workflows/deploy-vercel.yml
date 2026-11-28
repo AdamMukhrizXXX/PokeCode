@@ -22,5 +22,7 @@ jobs:
           mv PokeCode pokecode
           cd pokecode
           npx vercel@latest deploy --prod --yes
+          cd "$GITHUB_WORKSPACE/.."
+          mv pokecode PokeCode
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN || secrets.VERCEL_TOKEN_POKECODE }}
