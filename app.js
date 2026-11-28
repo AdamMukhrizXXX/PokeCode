@@ -13,6 +13,42 @@ const state = {
   langOverride: null
 };
 
+function isMobile() {
+  return window.matchMedia('(max-width: 820px)').matches;
+}
+
+function openDrawer(el, btn) {
+  el.classList.remove('hidden');
+  if (isMobile()) {
+    el.classList.add('mobile-open');
+    $('backdrop').classList.add('show');
+  }
+  if (btn) btn.classList.add('on');
+}
+
+function closeDrawer(el, btn) {
+  el.classList.remove('mobile-open');
+  if (btn) btn.classList.remove('on');
+  if (isMobile()) {
+    $('backdrop').classList.remove('show');
+  } else {
+    el.classList.add('hidden');
+  }
+}
+
+function closeAllDrawers() {
+  closeDrawer($('sidebar'), $('act-explorer'));
+  closeDrawer($('pokedex'), $('act-dex'));
+}
+
+function toggleDrawer(id, btnId) {
+  const el = $(id);
+  const btn = $(btnId);
+  const isOpen = isMobile() ? el.classList.contains('mobile-open') : !el.classList.contains('hidden');
+  if (isOpen) closeDrawer(el, btn);
+  else openDrawer(el, btn);
+}
+
 /* ---------- icons ---------- */
 
 function iconURL(lang) {
@@ -294,7 +330,10 @@ function renderTree() {
     const b = document.createElement('button');
     b.className = 'file' + (state.active && state.active.name === s.name ? ' on' : '');
     b.innerHTML = `${iconImg(s.name, lang)}<span>${s.name}</span>`;
-    b.addEventListener('click', () => openFile({ name: s.name, code: s.code, lang: s.lang }));
+    b.addEventListener('click', () => {
+      openFile({ name: s.name, code: s.code, lang: s.lang });
+      if (isMobile()) closeDrawer($('sidebar'), $('act-explorer'));
+    });
     tree.appendChild(b);
   }
 
@@ -308,7 +347,10 @@ function renderTree() {
       const b = document.createElement('button');
       b.className = 'file' + (state.active === f ? ' on' : '');
       b.innerHTML = `${iconImg(f.name, f.resolvedLang)}<span>${f.name}</span>`;
-      b.addEventListener('click', () => openFile(f));
+      b.addEventListener('click', () => {
+        openFile(f);
+        if (isMobile()) closeDrawer($('sidebar'), $('act-explorer'));
+      });
       tree.appendChild(b);
     }
   }
@@ -453,7 +495,7 @@ wrap.addEventListener('drop', (e) => {
 /* ---------- menus ---------- */
 
 $('menu-view').addEventListener('click', () => {
-  togglePanel('pokedex');
+  toggleDrawer('pokedex', 'act-dex');
 });
 
 $('menu-help').addEventListener('click', showAbout);
@@ -479,10 +521,23 @@ function togglePanel(id) {
   btn.classList.toggle('on', !el.classList.contains('hidden'));
 }
 
-$('act-dex').addEventListener('click', () => togglePanel('pokedex'));
-$('act-explorer').addEventListener('click', () => {
-  $('sidebar').classList.toggle('hidden');
-  $('act-explorer').classList.toggle('on');
+$('backdrop').addEventListener('click', closeAllDrawers);
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('.close-panel');
+  if (!btn) return;
+  closeDrawer($(btn.dataset.close), btn.dataset.close === 'sidebar' ? $('act-explorer') : $('act-dex'));
+});
+
+$('act-dex').addEventListener('click', () => toggleDrawer('pokedex', 'act-dex'));
+$('act-explorer').addEventListener('click', () => toggleDrawer('sidebar', 'act-explorer'));
+
+window.addEventListener('resize', () => {
+  if (!isMobile()) {
+    ['sidebar', 'pokedex'].forEach((id) => $(id).classList.remove('mobile-open'));
+    $('backdrop').classList.remove('show');
+  }
+  syncMinimapSlider();
 });
 $('act-search').addEventListener('click', (e) => showLangDropdown(e.currentTarget));
 $('sb-lang').addEventListener('click', (e) => showLangDropdown(e.currentTarget));
@@ -524,5 +579,9 @@ function renderAll() {
   $('lang-count').textContent = String(LANGS.length);
   $('lang-count').hidden = false;
   $('sb-hint').innerHTML = `Gotta catch 'em all &#8212; 190+ bahasa, ${LANGS.length} dalam Pokedex`;
+  if (isMobile()) {
+    $('sidebar').classList.add('hidden');
+    $('pokedex').classList.add('hidden');
+  }
   openFile({ name: SAMPLES[0].name, code: SAMPLES[0].code, lang: SAMPLES[0].lang });
 })();
